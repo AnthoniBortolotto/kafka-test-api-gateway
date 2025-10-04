@@ -1,8 +1,14 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { createOrderRequestDto } from './dtos/create-order-request.dto';
+import { ClientKafka } from '@nestjs/microservices';
+import { OrderCreatedEvent } from './events/order-created.event';
 
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return 'Hello World!';
+  constructor(
+    @Inject('BILLING_SERVICE') private readonly billingClient: ClientKafka,
+  ) {}
+  createOrder({ price, userId }: createOrderRequestDto) {
+    this.billingClient.emit('order_created', new OrderCreatedEvent('123', userId, price));
   }
 }
